@@ -1200,7 +1200,9 @@ class HDTicket(Document, CustomerEditController):
             self.last_agent_response = frappe.utils.now_datetime()
 
             # TODO: remove this feature once we add automation feature
-            if frappe.db.get_single_value("HD Settings", "auto_update_status"):
+            # The merge notification is sent after the source ticket is closed.
+            closed_source = self.is_merged and self.merged_with and self.status == "Closed"
+            if not closed_source and frappe.db.get_single_value("HD Settings", "auto_update_status"):
                 self.status = frappe.db.get_single_value(
                     "HD Settings", "update_status_to"
                 )

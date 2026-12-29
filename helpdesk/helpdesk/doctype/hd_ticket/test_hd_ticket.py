@@ -823,7 +823,8 @@ class TestHDTicket(FrappeTestCase):
         ticket2 = make_ticket(description="Test Desc 2")
         add_comment(ticket2.name, "First comment on ticket 2")
 
-        merge_ticket(source=ticket1.name, target=ticket2.name)
+        with change_settings("HD Settings", {"auto_update_status": 1, "update_status_to": "Replied"}):
+            merge_ticket(source=ticket1.name, target=ticket2.name)
         with self.assertRaises(frappe.ValidationError):
             merge_ticket(source=ticket1.name, target=ticket2.name)
         ticket1.reload()
